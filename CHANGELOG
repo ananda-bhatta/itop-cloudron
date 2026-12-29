@@ -1,3 +1,8 @@
+[1.0.0]
+* First stable release. The catalog is marked stable, so Cloudron no longer shows the unstable-package warning for this version.
+* No changes to iTop Community (3.3.0-1, build 21956) or to the package's behaviour since 0.3.0.
+* Known limits: the only upstream upgrade implemented is iTop 3.3.0 to 3.3.0-1, and third-party extensions require testing with each new upstream release.
+
 [0.3.0]
 * Update iTop Community to 3.3.0-1 (build 21956), an upstream bug-fix release.
 * Upgrade existing 3.3.0 instances automatically at startup, keeping their installed modules and extensions. Cloudron's backup taken before the update is the way back if the upgrade fails.

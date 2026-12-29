@@ -2,7 +2,7 @@
 
 Independent, community-maintained packaging of [Combodo iTop](https://github.com/Combodo/iTop). Contributions and bug reports are welcome.
 
-**Status: community testing release.** The upstream release is iTop Community **3.3.0-1 (build 21956)** on the Cloudron PHP 8.4 base image. Fresh installation, login, email, background tasks, package updates, HTTPS session protection, and a Cloudron backup/restore of database records, document bytes, and persistent files have been validated. The upgrade from iTop 3.3.0 is exercised by the CI smoke check. Other upstream version migrations and third-party extensions still require release-specific testing, so the catalog remains marked unstable.
+**Status: stable community release.** The upstream release is iTop Community **3.3.0-1 (build 21956)** on the Cloudron PHP 8.4 base image. Fresh installation, login, email, background tasks, package updates, HTTPS session protection, and a Cloudron backup/restore of database records, document bytes, and persistent files have been validated. The upgrade from iTop 3.3.0 is exercised by the CI smoke check and has been run on a production instance with its extensions. Known limits: no other upstream version migration is implemented, and third-party extensions require testing with each new upstream release.
 
 ## What is included
 
@@ -18,7 +18,7 @@ Independent, community-maintained packaging of [Combodo iTop](https://github.com
 
 Cloudron SSO and incoming mail collection are not configured. Users initially authenticate with iTop accounts. PHP LDAP support alone does not configure LDAP authentication.
 
-## Install for testing
+## Install
 
 Use Cloudron 10 or newer and the current [Cloudron CLI](https://docs.cloudron.io/packaging/cli/). The manifest requires 10.0.0 for current community-package metadata. The package requests a 2 GiB memory limit; size the server for the database and other apps too.
 
@@ -29,13 +29,13 @@ cloudron login my.example.com
 cloudron install
 ```
 
-Install the testing release by adding this URL under **Community apps** in the Cloudron dashboard:
+Install the package by adding this URL under **Community apps** in the Cloudron dashboard:
 
 ```text
 https://raw.githubusercontent.com/ananda-bhatta/itop-cloudron/main/CloudronVersions.json
 ```
 
-Initialization runs automatically before Apache starts. Read `/app/data/initial-admin.txt` in Cloudron's File Manager, then log in as `admin` and change the initial password. See [POSTINSTALL.md](POSTINSTALL.md). The dashboard displays an unstable-package warning while the catalog is in testing.
+Initialization runs automatically before Apache starts. Read `/app/data/initial-admin.txt` in Cloudron's File Manager, then log in as `admin` and change the initial password. See [POSTINSTALL.md](POSTINSTALL.md).
 
 MySQL is supported by iTop, but upstream recommends MariaDB for performance. This package chooses Cloudron's managed MySQL service so database lifecycle and backups remain integrated with Cloudron. Benchmark your expected CMDB workload before production use.
 
