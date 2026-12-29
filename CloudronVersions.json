@@ -150,6 +150,56 @@
             "creationDate": "Wed, 21 Oct 2026 15:54:42 GMT",
             "ts": "Wed, 21 Oct 2026 15:54:42 GMT",
             "publishState": "testing"
+        },
+        "0.3.0": {
+            "manifest": {
+                "id": "io.github.ananda-bhatta.itop",
+                "title": "iTop Community",
+                "tagline": "IT service management and configuration database",
+                "description": "iTop Community provides IT service management, a configuration management database (CMDB), incident management and change management.\n\nThis independent community package includes iTop 3.3.0-1, PHP 8.4.29, Graphviz, Cloudron MySQL and outgoing SMTP integration. New installations are set up automatically with standard modules, no demo data, a unique initial administrator password and a separate background task account.\n\n**Testing release:** Fresh installation, email, scheduled tasks, package updates and Cloudron backup/restore have been validated. Existing iTop 3.3.0 instances are upgraded automatically; other upstream version migrations are not implemented, and third-party extensions require separate testing. Cloudron therefore marks this community release as unstable.\n\nMaintained independently of Combodo and Cloudron. iTop is licensed under AGPL-3.0-or-later.\n",
+                "version": "0.3.0",
+                "upstreamVersion": "3.3.0-1",
+                "manifestVersion": 2,
+                "minBoxVersion": "10.0.0",
+                "httpPort": 8000,
+                "healthCheckPath": "/cloudron-health",
+                "memoryLimit": 2147483648,
+                "website": "https://www.combodo.com/itop",
+                "packageUrl": "https://github.com/ananda-bhatta/itop-cloudron",
+                "packagerName": "ananda-bhatta",
+                "packagerUrl": "https://github.com/ananda-bhatta",
+                "documentationUrl": "https://github.com/ananda-bhatta/itop-cloudron#readme",
+                "icon": "file://assets/icon.png",
+                "iconUrl": "https://raw.githubusercontent.com/ananda-bhatta/itop-cloudron/main/assets/icon.png",
+                "tags": [
+                    "itsm",
+                    "cmdb",
+                    "helpdesk",
+                    "inventory"
+                ],
+                "mediaLinks": [
+                    "https://raw.githubusercontent.com/ananda-bhatta/itop-cloudron/main/assets/screenshots/01-login.png",
+                    "https://raw.githubusercontent.com/ananda-bhatta/itop-cloudron/main/assets/screenshots/02-dashboard.png",
+                    "https://raw.githubusercontent.com/ananda-bhatta/itop-cloudron/main/assets/screenshots/03-navigation.png"
+                ],
+                "changelog": "* Update iTop Community to 3.3.0-1 (build 21956), an upstream bug-fix release.\n* Upgrade existing 3.3.0 instances automatically at startup, keeping their installed modules and extensions. Cloudron's backup taken before the update is the way back if the upgrade fails.\n* Update the Cloudron PHP base image to 8.4-20261218 (PHP 8.4.29).\n",
+                "postInstallMessage": "iTop is initialized automatically with its standard module selection and no demo data.\n\n1. Open `/app/data/initial-admin.txt` in Cloudron's File Manager.\n2. Open the app normally and log in as `admin` using the generated password in that file. iTop asks you to change it at first login.\n3. Edit the default organization and administrator contact to match your organization, then begin adding your CMDB records.\n\nDatabase, public URL and SMTP connection settings are managed by the package. A separate `cloudron-cron` administrator account is created for background tasks; cron is already configured. Keep that account enabled. Send email notifications with the sender address assigned in Cloudron's Email settings and test delivery.\n\nThe protected `/setup/` wizard is for later extension maintenance. Its separate HTTP login is in `/app/data/initial-setup.txt`; it is not the normal iTop login.\n\nExisting manually completed installations are preserved and keep their existing accounts and cron configuration. If initialization fails, inspect `/app/data/bootstrap.log`; the package will not erase a nonempty database or automatically repeat interrupted schema creation.\n",
+                "addons": {
+                    "localstorage": {},
+                    "mysql": {},
+                    "sendmail": {},
+                    "scheduler": {
+                        "itop": {
+                            "schedule": "* * * * *",
+                            "command": "/app/code/cron.sh"
+                        }
+                    }
+                },
+                "dockerImage": "ghcr.io/ananda-bhatta/itop-cloudron@sha256:6c9d2fbac8332fd41c17548cf38d4731d8f06b09a90404a0058a129353407731"
+            },
+            "creationDate": "Tue, 29 Dec 2026 12:31:19 GMT",
+            "ts": "Tue, 29 Dec 2026 12:31:19 GMT",
+            "publishState": "testing"
         }
     }
 }
