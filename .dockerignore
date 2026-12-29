@@ -8,5 +8,6 @@
 !health.php
 !bootstrap.php
 !finish-bootstrap.php
+!upgrade.php
 !scripts/
 !scripts/patch-itop.php

@@ -1,12 +1,12 @@
-FROM cloudron/php-base:8.4-20261021@sha256:476ced2a7fd301a9cdd5aa8e8604b069215fd9cc829fe1a157829741e61ffb76
+FROM cloudron/php-base:8.4-20261218@sha256:6ae93ac7fe541b060b05974bb6f1f884577350f7cf1753152e8a53f3fdca997a
 
 LABEL org.opencontainers.image.source="https://github.com/ananda-bhatta/itop-cloudron" \
       org.opencontainers.image.description="Community-maintained iTop package for Cloudron" \
       org.opencontainers.image.licenses="AGPL-3.0-or-later"
 
-ARG ITOP_VERSION=3.3.0
-ARG ITOP_BUILD=21411
-ARG ITOP_SHA256=b4e52f8d5da53d990630a11dbda943de110cb9df6fea8228e382443975abc0e4
+ARG ITOP_VERSION=3.3.0-1
+ARG ITOP_BUILD=21956
+ARG ITOP_SHA256=c63fe2eded926ea23c5a899d1ef0876527806ffc2eea0ed963b2526e10256661
 
 RUN rm -f /etc/apt/sources.list.d/ondrej-ubuntu-php-noble.sources \
     && apt-get -o Acquire::Retries=5 update \
@@ -23,7 +23,7 @@ RUN curl -fL --retry 3 "https://github.com/Combodo/iTop/releases/download/${ITOP
     && rm -rf /tmp/itop.zip /tmp/itop-release
 
 COPY scripts/patch-itop.php /app/code/patch-itop.php
-COPY cloudron-settings.php health.php bootstrap.php finish-bootstrap.php /app/code/
+COPY cloudron-settings.php health.php bootstrap.php finish-bootstrap.php upgrade.php /app/code/
 RUN php8.4 /app/code/patch-itop.php /app/code/upstream/core/config.class.inc.php
 
 RUN a2dissite 000-default && a2dismod mpm_event

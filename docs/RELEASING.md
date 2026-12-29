@@ -12,7 +12,7 @@ Record the Cloudron version, image digest and package commit used for each check
 - Verify the generated background task account and SLA/background task execution.
 - Test actual outgoing email using the Cloudron-assigned sender.
 - Back up and restore to another Cloudron app/domain; verify database credentials and links, accounts, data, attachments and cron.
-- Test a package update on an installed instance. Before releasing a different upstream iTop version, implement and test database/compiled-model migration and rollback via Cloudron backup.
+- Test a package update on an installed instance. Before releasing a different upstream iTop version, add the releases it can be upgraded from to the `case` in `start.sh`, point the upgrade step in `.github/workflows/ci.yml` at the last published image of the previous upstream release, and test the upgrade and the rollback via Cloudron backup on a restored copy of a real instance with its extensions.
 - Confirm anonymous requests cannot read configuration, data, logs or setup credentials.
 
 Capture screenshots with synthetic data after setup. Commit the images under `assets/` and populate the manifest's `mediaLinks` with their public HTTPS URLs. An illustration of an untested app is not evidence of a working installation.

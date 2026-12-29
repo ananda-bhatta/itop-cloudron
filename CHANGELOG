@@ -1,3 +1,8 @@
+[0.3.0]
+* Update iTop Community to 3.3.0-1 (build 21956), an upstream bug-fix release.
+* Upgrade existing 3.3.0 instances automatically at startup, keeping their installed modules and extensions. Cloudron's backup taken before the update is the way back if the upgrade fails.
+* Update the Cloudron PHP base image to 8.4-20261218 (PHP 8.4.28 or newer).
+
 [0.2.4]
 * Update the Cloudron PHP base image to PHP 8.4.27, which fixes the php2shell remote code execution vulnerabilities (CVE-2026-109618, CVE-2026-109619).
 

@@ -2,7 +2,7 @@
 
 Independent, community-maintained packaging of [Combodo iTop](https://github.com/Combodo/iTop). Contributions and bug reports are welcome.
 
-**Status: community testing release.** The upstream release is iTop Community **3.3.0 (build 21411)** with PHP 8.4.27. Fresh installation, login, email, background tasks, package updates, HTTPS session protection, and a Cloudron backup/restore of database records, document bytes, and persistent files have been validated. Upstream iTop version migrations and third-party extensions still require release-specific testing, so the catalog remains marked unstable.
+**Status: community testing release.** The upstream release is iTop Community **3.3.0-1 (build 21956)** on the Cloudron PHP 8.4 base image. Fresh installation, login, email, background tasks, package updates, HTTPS session protection, and a Cloudron backup/restore of database records, document bytes, and persistent files have been validated. The upgrade from iTop 3.3.0 is exercised by the CI smoke check. Other upstream version migrations and third-party extensions still require release-specific testing, so the catalog remains marked unstable.
 
 ## What is included
 
@@ -51,6 +51,7 @@ MySQL is supported by iTop, but upstream recommends MariaDB for performance. Thi
 | `/app/data/setup-password` | Setup HTTP password, generated once |
 | `/app/data/cron.params` | Automatically generated cron account credentials; outside the web root |
 | `/app/data/bootstrap.log` | Private unattended installation diagnostics |
+| `/app/data/upgrade.log` | Private diagnostics of upgrades to a newer iTop release |
 | `/run/php/sessions` | Temporary PHP sessions |
 
 iTop renames its generated `env-*` directories during compilation. The working tree therefore lives in `/app/data/public`, rather than using symlinks for those directories. On restart, package code is synchronized from the image while configuration, data, logs, extensions and generated environments are retained. **Edits to other upstream files are replaced on restart.** Put customizations in extensions.
@@ -65,7 +66,13 @@ The health route verifies PHP and a database connection. Apache starts only afte
 
 Cloudron backs up `/app/data` and the MySQL addon. Test a restore onto a second instance, including changed database credentials and domain, before relying on this package.
 
-Package revisions using the same upstream release can be installed with `cloudron update`. **Migrations to another iTop release are intentionally blocked at startup** until an upgrade procedure has been implemented and tested. Do not delete the `.cloudron-upstream-version` marker to bypass this check. Do not use iTop's core updater in this package; code comes from the package image. Extension installation uses iTop's setup workflow and should be tested against this version.
+Package revisions using the same upstream release can be installed with `cloudron update`.
+
+When a package update brings a newer iTop release, the first start replaces the code and then runs iTop's unattended setup in upgrade mode before the web server starts. It uses the existing configuration and the modules and extension choices recorded in the database by the last setup, so the module selection stays as it is. This takes a few minutes; the app is unavailable until it finishes. Output goes to `/app/data/upgrade.log`.
+
+Only upgrade paths that were tested are allowed: this package upgrades iTop **3.3.0** to 3.3.0-1. Any other version difference, including a downgrade, stops the start. If an upgrade fails, the app does not start and does not try again on restart (`/app/data/.upgrade-in-progress` stays behind). Inspect the log and restore the backup Cloudron took before the update; that also brings back the previous package version. Leave automatic pre-update backups enabled.
+
+Do not edit the `.cloudron-upstream-version` marker to bypass these checks. Do not use iTop's core updater in this package; code comes from the package image. Extension installation uses iTop's setup workflow and should be tested against this version.
 
 ## Development checks
 
@@ -77,6 +84,8 @@ bash tests/smoke.sh itop-cloudron:test
 ```
 
 The smoke check starts an isolated MySQL container and completes unattended iTop installation with a read-only container filesystem. It verifies initial administrator and cron authentication, checks directory restrictions even for an authenticated setup user, changes the administrator password, creates a record, recreates the app and verifies both persist. It does not simulate Cloudron's backup implementation.
+
+Given a second image, `bash tests/smoke.sh itop-cloudron:test PREVIOUS_IMAGE` installs from that earlier release and recreates the app with the new one. It then also verifies that the upgrade ran, that the new iTop version is recorded and that the installed modules are unchanged. CI runs this against the last published image of the previous upstream release.
 
 ## Publish a community release
 

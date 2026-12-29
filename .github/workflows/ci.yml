@@ -30,3 +30,5 @@ jobs:
           docker run --rm --entrypoint bash -v "$PWD:/tests:ro" itop-cloudron:ci -e -o pipefail -c 'find /tests -name "*.php" -not -path "*/.git/*" -print0 | xargs -0 -n1 php8.4 -l; php8.4 /tests/tests/settings.php; php8.4 -l /app/code/upstream/core/config.class.inc.php'
       - name: Exercise container lifecycle
         run: bash tests/smoke.sh itop-cloudron:ci
+      - name: Exercise upgrade from the previous upstream release (package 0.2.4, iTop 3.3.0)
+        run: bash tests/smoke.sh itop-cloudron:ci ghcr.io/ananda-bhatta/itop-cloudron@sha256:ada7587b0a0f8c711ed91ade23c569a0291885e247314526ea1a7337a71ef039

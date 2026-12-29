@@ -19,9 +19,17 @@ if [[ ! -d /app/data/public ]]; then
     mv /app/data/.initializing /app/data/public
 fi
 
-if [[ ! -f /app/data/public/.cloudron-upstream-version ]] || \
-   [[ $(cat /app/data/public/.cloudron-upstream-version) != "$version" ]]; then
-    echo 'This experimental package does not yet support upstream version migrations. Restore the matching package and consult README.md.' >&2
+installed=$(cat /app/data/public/.cloudron-upstream-version 2>/dev/null || true)
+case "$installed" in
+    "$version") ;;
+    3.3.0) ;; # Upstream releases with a tested upgrade to this one.
+    *)
+        echo "This package cannot migrate iTop '$installed' to $version. Restore the matching package and consult README.md." >&2
+        exit 1
+        ;;
+esac
+if [[ -f /app/data/.upgrade-in-progress ]]; then
+    echo 'An earlier iTop upgrade did not finish. Inspect /app/data/upgrade.log and restore the backup taken before the update.' >&2
     exit 1
 fi
 
@@ -53,6 +61,18 @@ php8.4 /app/code/bootstrap.php
 if [[ -f /app/data/cron.params ]]; then
     chown root:www-data /app/data/cron.params
     chmod 640 /app/data/cron.params
+fi
+
+if [[ "$installed" != "$version" ]]; then
+    echo "Upgrading iTop from $installed to $version"
+    # The marker stays behind if the upgrade fails, so a restart does not repeat it.
+    touch /app/data/.upgrade-in-progress
+    if ! /usr/local/bin/gosu www-data:www-data php8.4 /app/code/upgrade.php >> /app/data/upgrade.log 2>&1; then
+        echo 'The iTop upgrade failed. Inspect /app/data/upgrade.log and restore the backup taken before the update.' >&2
+        exit 1
+    fi
+    printf '%s\n' "$version" > /app/data/public/.cloudron-upstream-version
+    rm /app/data/.upgrade-in-progress
 fi
 
 export APACHE_RUN_DIR=/run/apache2 APACHE_LOCK_DIR=/run/lock/apache2
